@@ -45,3 +45,91 @@ void initializeTypes(Type Types[]) {
 
     fclose(file);
 }
+
+void initializeMoves(Move **Moves, int *moveCount, Type Types[]) {
+
+    FILE *file = fopen("moves.txt", "r");
+
+    if (file == NULL) {
+        printf("Error opening moves.txt\n");
+        exit(1);
+    }
+
+    char line[256];
+    *moveCount = 0;
+
+    while (fgets(line, sizeof(line), file) != NULL) {
+        (*moveCount)++;
+    }
+
+    if (*moveCount == 0) {
+        printf("Empty moves file\n");
+        fclose(file);
+        exit(1);
+    }
+
+    *Moves = malloc(*moveCount * sizeof(Move));
+
+    if (*Moves == NULL) {
+        printf("Memory allocation failed\n");
+        fclose(file);
+        exit(1);
+    }
+
+    rewind(file);
+
+    for (int i = 0; i < *moveCount; i++) {
+
+        char typeName[30];
+        char category[30];
+        float power;
+
+        if (fscanf(file, "%29s %29s %29s %f",
+                   (*Moves)[i].name,
+                   typeName,
+                   category,
+                   &power) != 4) {
+
+            printf("Error reading move\n");
+            free(*Moves);
+            fclose(file);
+            exit(1);
+        }
+
+        (*Moves)[i].power = (int)power;
+
+        int found = 0;
+
+        for (int j = 0; j < 18; j++) {
+            if (strcmp(typeName, Types[j].name) == 0) {
+                (*Moves)[i].type = Types[j];
+                found = 1;
+                break;
+            }
+        }
+
+        if (found == 0) {
+            printf("Unknown move type\n");
+            free(*Moves);
+            fclose(file);
+            exit(1);
+        }
+
+        if (strcmp(category, "Physical") == 0) {
+            (*Moves)[i].category = PHYSICAL;
+            (*Moves)[i].range = 2;
+        }
+        else if (strcmp(category, "Special") == 0) {
+            (*Moves)[i].category = SPECIAL;
+            (*Moves)[i].range = 4;
+        }
+        else {
+            printf("Unknown move category\n");
+            free(*Moves);
+            fclose(file);
+            exit(1);
+        }
+    }
+
+    fclose(file);
+}

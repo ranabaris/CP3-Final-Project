@@ -1,18 +1,27 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "pokemon.h"
 
 int main(void) {
 
     Type Types[18];
+    Move *Moves = NULL;
+    int moveCount = 0;
 
     initializeTypes(Types);
+    initializeMoves(&Moves, &moveCount, Types);
 
-    for (int j = 0; j < 19; j++) {
-        printf("%s -> %s: %.1f\n",
-               Types[1].effects[j].atkName,
-               Types[1].effects[j].defName,
-               Types[1].effects[j].multiplier);
+    printf("Total moves: %d\n\n", moveCount);
+
+    for (int i = 0; i < moveCount; i++) {
+        printf("%s %s %d Range: %d\n",
+               Moves[i].name,
+               Moves[i].type.name,
+               Moves[i].power,
+               Moves[i].range);
     }
+
+    free(Moves);
 
     return 0;
 }
