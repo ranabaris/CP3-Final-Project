@@ -1,3 +1,4 @@
+
 #ifndef POKEMON_H
 #define POKEMON_H
 
@@ -10,7 +11,7 @@ typedef struct {
 typedef struct {
     char name[30];
     TypeEffect effects[19];
-}   Type;
+} Type;
 
 typedef enum {
     PHYSICAL,
@@ -54,7 +55,13 @@ typedef struct {
     int roundNumber;
     char summary[200];
 } RoundLog;
+
 void initializeTypes(Type Types[]);
-void initializeMoves(Move **Moves, int *moveCount, Type Types[]);
+
+void initializeMoves(Move **Moves, int *moveCount,
+                     Type Types[]);
+
+void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
+                        Type Types[], Move Moves[], int moveCount);
 
 #endif

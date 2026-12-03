@@ -46,6 +46,7 @@ void initializeTypes(Type Types[]) {
     fclose(file);
 }
 
+
 void initializeMoves(Move **Moves, int *moveCount, Type Types[]) {
 
     FILE *file = fopen("moves.txt", "r");
@@ -101,6 +102,7 @@ void initializeMoves(Move **Moves, int *moveCount, Type Types[]) {
         int found = 0;
 
         for (int j = 0; j < 18; j++) {
+
             if (strcmp(typeName, Types[j].name) == 0) {
                 (*Moves)[i].type = Types[j];
                 found = 1;
@@ -133,3 +135,118 @@ void initializeMoves(Move **Moves, int *moveCount, Type Types[]) {
 
     fclose(file);
 }
+
+
+void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
+                        Type Types[], Move Moves[], int moveCount) {
+
+    FILE *file = fopen("pokemon.txt", "r");
+
+    if (file == NULL) {
+        printf("Error opening pokemon.txt\n");
+        exit(1);
+    }
+
+    char line[200];
+    *pokemonCount = 0;
+
+    while (fgets(line, sizeof(line), file) != NULL) {
+        (*pokemonCount)++;
+    }
+
+    *Pokemons = malloc(*pokemonCount * sizeof(Pokemon));
+
+    if (*Pokemons == NULL) {
+        printf("Memory allocation failed\n");
+        fclose(file);
+        exit(1);
+    }
+
+    rewind(file);
+
+    Type none = {0};
+    strcpy(none.name, "None");
+
+    for (int j = 0; j < 19; j++) {
+
+        strcpy(none.effects[j].atkName, "None");
+
+        if (j < 18) {
+            strcpy(none.effects[j].defName, Types[j].name);
+        }
+        else {
+            strcpy(none.effects[j].defName, "None");
+        }
+
+        none.effects[j].multiplier = 1.0;
+    }
+
+    if (moveCount < 4) {
+        printf("Not enough moves\n");
+        free(*Pokemons);
+        fclose(file);
+        exit(1);
+    }
+
+    for (int i = 0; i < *pokemonCount; i++) {
+
+        Pokemon *p = &(*Pokemons)[i];
+
+        char type1[30];
+        char type2[30];
+
+        if (fscanf(file, "%29s %29s %29s %d %d %d %d %d %d",
+                   p->name, type1, type2,
+                   &p->maxHP, &p->attack, &p->defense,
+                   &p->spAtk, &p->spDef, &p->speed) != 9) {
+
+            printf("Invalid Pokemon data\n");
+            free(*Pokemons);
+            fclose(file);
+            exit(1);
+        }
+
+        p->currentHP = p->maxHP;
+
+        p->types[0] = none;
+        p->types[1] = none;
+
+        for (int j = 0; j < 18; j++) {
+
+            if (strcmp(type1, Types[j].name) == 0) {
+                p->types[0] = Types[j];
+            }
+
+            if (strcmp(type2, Types[j].name) == 0) {
+                p->types[1] = Types[j];
+            }
+        }
+
+        int selected[4];
+
+        for (int j = 0; j < 4; j++) {
+
+            int index;
+            int duplicate;
+
+            do {
+                index = rand() % moveCount;
+                duplicate = 0;
+
+                for (int k = 0; k < j; k++) {
+
+                    if (selected[k] == index) {
+                        duplicate = 1;
+                    }
+                }
+
+            } while (duplicate);
+
+            selected[j] = index;
+            p->moves[j] = Moves[index];
+        }
+    }
+
+    fclose(file);
+}
+
