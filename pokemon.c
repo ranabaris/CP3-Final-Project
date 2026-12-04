@@ -250,3 +250,58 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
     fclose(file);
 }
 
+void initialize(Type Types[], Move **Moves, int *moveCount,
+                Pokemon **Pokemons, int *pokemonCount,
+                Player *Player1, Player *Player2) {
+
+    initializeTypes(Types);
+
+    initializeMoves(Moves, moveCount, Types);
+
+    initializePokemons(Pokemons, pokemonCount,
+                       Types, *Moves, *moveCount);
+
+    strcpy(Player1->name, "Player 1");
+    strcpy(Player2->name, "Player 2");
+
+    int selected[12];
+
+    for (int i = 0; i < 12; i++) {
+
+        int index;
+        int duplicate;
+
+        do {
+            index = rand() % (*pokemonCount);
+            duplicate = 0;
+
+            for (int j = 0; j < i; j++) {
+
+                if (strcmp((*Pokemons)[index].name,
+                           (*Pokemons)[selected[j]].name) == 0) {
+                    duplicate = 1;
+                }
+            }
+
+        } while (duplicate);
+
+        selected[i] = index;
+
+        if (i < 6) {
+            Player1->Pokemons[i] = (*Pokemons)[index];
+        }
+        else {
+            Player2->Pokemons[i - 6] = (*Pokemons)[index];
+        }
+    }
+
+    Player1->currentIndex = 1;
+    Player2->currentIndex = 1;
+
+    Player1->position.x = 0;
+    Player1->position.y = 4;
+
+    Player2->position.x = 9;
+    Player2->position.y = 4;
+}
+

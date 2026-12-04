@@ -14,35 +14,36 @@ int main(void) {
     Pokemon *Pokemons = NULL;
     int pokemonCount = 0;
 
+    Player Player1;
+    Player Player2;
+
     srand((unsigned int)time(NULL));
 
-    initializeTypes(Types);
+    initialize(Types, &Moves, &moveCount,
+               &Pokemons, &pokemonCount,
+               &Player1, &Player2);
 
-    initializeMoves(&Moves, &moveCount, Types);
+    printf("%s\n", Player1.name);
 
-    initializePokemons(&Pokemons, &pokemonCount,
-                       Types, Moves, moveCount);
-
-    printf("Total Pokemons: %d\n\n", pokemonCount);
-
-    for (int i = 0; i < 5 && i < pokemonCount; i++) {
-
-        printf("Name: %s\n", Pokemons[i].name);
-
-        printf("Types: %s / %s\n",
-               Pokemons[i].types[0].name,
-               Pokemons[i].types[1].name);
-
-        printf("HP: %d\n", Pokemons[i].currentHP);
-
-        printf("Moves:\n");
-
-        for (int j = 0; j < 4; j++) {
-            printf("  %s\n", Pokemons[i].moves[j].name);
-        }
-
-        printf("\n");
+    for (int i = 0; i < 6; i++) {
+        printf("%d. %s\n",
+               i + 1, Player1.Pokemons[i].name);
     }
+
+    printf("Position: (%d, %d)\n\n",
+           Player1.position.x,
+           Player1.position.y);
+
+    printf("%s\n", Player2.name);
+
+    for (int i = 0; i < 6; i++) {
+        printf("%d. %s\n",
+               i + 1, Player2.Pokemons[i].name);
+    }
+
+    printf("Position: (%d, %d)\n",
+           Player2.position.x,
+           Player2.position.y);
 
     free(Moves);
     free(Pokemons);
