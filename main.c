@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -23,27 +22,9 @@ int main(void) {
                &Pokemons, &pokemonCount,
                &Player1, &Player2);
 
-    printf("%s\n", Player1.name);
-
-    for (int i = 0; i < 6; i++) {
-        printf("%d. %s\n",
-               i + 1, Player1.Pokemons[i].name);
-    }
-
-    printf("Position: (%d, %d)\n\n",
-           Player1.position.x,
-           Player1.position.y);
-
-    printf("%s\n", Player2.name);
-
-    for (int i = 0; i < 6; i++) {
-        printf("%d. %s\n",
-               i + 1, Player2.Pokemons[i].name);
-    }
-
-    printf("Position: (%d, %d)\n",
-           Player2.position.x,
-           Player2.position.y);
+    printBoard(&Player1, &Player2);
+    printf("Distance: %d\n",
+    calculateDistance(Player1.position, Player2.position));
 
     free(Moves);
     free(Pokemons);

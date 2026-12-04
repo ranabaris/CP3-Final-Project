@@ -66,5 +66,8 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
 void initialize(Type Types[], Move **Moves, int *moveCount,
                 Pokemon **Pokemons, int *pokemonCount,
                 Player *Player1, Player *Player2);
+                
+                
+void printBoard(Player *Player1, Player *Player2);
 
 #endif 
