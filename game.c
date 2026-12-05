@@ -522,3 +522,69 @@ void playRound(Player *Player1, Player *Player2,
 
     printBoard(Player1, Player2);
 }
+int hasPokemon(Player *player) {
+
+    for (int i = 0; i < 6; i++) {
+
+        if (player->Pokemons[i].currentHP > 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+void game(Player *Player1, Player *Player2) {
+
+    RoundLog *history = NULL;
+    int roundCount = 0;
+
+    while (hasPokemon(Player1) &&
+           hasPokemon(Player2)) {
+
+        RoundLog *temp = realloc(history,
+                        (roundCount + 1) * sizeof(RoundLog));
+
+        if (temp == NULL) {
+            printf("Memory allocation failed.\n");
+            free(history);
+            return;
+        }
+
+        history = temp;
+
+        printf("\n===== ROUND %d =====\n",
+               roundCount + 1);
+
+        playRound(Player1, Player2,
+                  &history[roundCount],
+                  roundCount + 1);
+
+        if (feof(stdin) || ferror(stdin)) {
+            printf("\nGame interrupted.\n");
+            free(history);
+            return;
+        }
+
+        roundCount++;
+    }
+
+    printf("\n===== GAME OVER =====\n");
+
+    if (hasPokemon(Player1)) {
+        printf("Winner: %s\n", Player1->name);
+    }
+    else {
+        printf("Winner: %s\n", Player2->name);
+    }
+
+    printf("\n===== BATTLE HISTORY =====\n");
+
+    for (int i = 0; i < roundCount; i++) {
+
+        printf("Round %d: %s\n",
+               history[i].roundNumber,
+               history[i].summary);
+    }
+
+    free(history);
+}

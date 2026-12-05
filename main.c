@@ -22,12 +22,7 @@ int main(void) {
                &Pokemons, &pokemonCount,
                &Player1, &Player2);
 
-    RoundLog log;
-
-    playRound(&Player1, &Player2, &log, 1);
-
-    printf("\nRound %d: %s\n",
-           log.roundNumber, log.summary);
+    game(&Player1, &Player2);
 
     free(Moves);
     free(Pokemons);

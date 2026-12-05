@@ -92,4 +92,8 @@ void changeFaintedPokemon(Player *player);
 void playRound(Player *Player1, Player *Player2,
 RoundLog *log, int roundNumber);
 
+int hasPokemon(Player *player);
+
+void game(Player *Player1, Player *Player2);
+
 #endif
