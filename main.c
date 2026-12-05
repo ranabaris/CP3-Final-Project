@@ -22,9 +22,12 @@ int main(void) {
                &Pokemons, &pokemonCount,
                &Player1, &Player2);
 
-    printBoard(&Player1, &Player2);
-    printf("Distance: %d\n",
-    calculateDistance(Player1.position, Player2.position));
+    RoundLog log;
+
+    playRound(&Player1, &Player2, &log, 1);
+
+    printf("\nRound %d: %s\n",
+           log.roundNumber, log.summary);
 
     free(Moves);
     free(Pokemons);

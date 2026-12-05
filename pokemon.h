@@ -1,4 +1,3 @@
-
 #ifndef POKEMON_H
 #define POKEMON_H
 
@@ -61,13 +60,36 @@ void initializeTypes(Type Types[]);
 void initializeMoves(Move **Moves, int *moveCount,
                      Type Types[]);
 
-void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
-                        Type Types[], Move Moves[], int moveCount);
-void initialize(Type Types[], Move **Moves, int *moveCount,
-                Pokemon **Pokemons, int *pokemonCount,
+void initializePokemons(Pokemon **Pokemons,
+                        int *pokemonCount,
+                        Type Types[], Move Moves[],
+                        int moveCount);
+
+void initialize(Type Types[], Move **Moves,
+                int *moveCount, Pokemon **Pokemons,
+                int *pokemonCount,
                 Player *Player1, Player *Player2);
-                
-                
+
 void printBoard(Player *Player1, Player *Player2);
 
-#endif 
+int calculateDistance(Position p1, Position p2);
+
+int calculateDamage(Pokemon *attacker, Pokemon *defender,
+                    Move *move);
+
+int applyDamage(Player *Player1, Player *Player2,
+                int moveIndex);
+
+int getChoice(Player *player);
+int selectMove(Player *player);
+
+int selectPokemon(Player *player);
+
+Position selectPosition(Player *player, Player *opponent);
+
+void changeFaintedPokemon(Player *player);
+
+void playRound(Player *Player1, Player *Player2,
+RoundLog *log, int roundNumber);
+
+#endif

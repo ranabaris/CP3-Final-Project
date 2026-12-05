@@ -1,5 +1,7 @@
+
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "pokemon.h"
 
 int calculateDistance(Position p1, Position p2) {
@@ -9,7 +11,7 @@ int calculateDistance(Position p1, Position p2) {
 
 void printBoard(Player *Player1, Player *Player2) {
 
-    printf("\n    ");
+    printf("\n   ");
 
     for (int x = 0; x < 10; x++) {
         printf("%d ", x);
@@ -19,16 +21,16 @@ void printBoard(Player *Player1, Player *Player2) {
 
     for (int y = 0; y < 10; y++) {
 
-        printf("%d   ", y);
+        printf("%d  ", y);
 
         for (int x = 0; x < 10; x++) {
 
-            if (x == Player1->position.x &&
-                y == Player1->position.y) {
+            if (Player1->position.x == x &&
+                Player1->position.y == y) {
                 printf("1 ");
             }
-            else if (x == Player2->position.x &&
-                     y == Player2->position.y) {
+            else if (Player2->position.x == x &&
+                     Player2->position.y == y) {
                 printf("2 ");
             }
             else {
@@ -39,8 +41,11 @@ void printBoard(Player *Player1, Player *Player2) {
         printf("\n");
     }
 
-    Pokemon *p1 = &Player1->Pokemons[Player1->currentIndex - 1];
-    Pokemon *p2 = &Player2->Pokemons[Player2->currentIndex - 1];
+    Pokemon *p1 =
+        &Player1->Pokemons[Player1->currentIndex - 1];
+
+    Pokemon *p2 =
+        &Player2->Pokemons[Player2->currentIndex - 1];
 
     printf("\n1: %s HP %d/%d (%d,%d)\n",
            p1->name, p1->currentHP, p1->maxHP,
@@ -53,4 +58,467 @@ void printBoard(Player *Player1, Player *Player2) {
     printf("Distance: %d\n",
            calculateDistance(Player1->position,
                              Player2->position));
+}
+
+int calculateDamage(Pokemon *attacker, Pokemon *defender,
+                    Move *move) {
+
+    float attack;
+    float defense;
+    float typeEffect1 = 1.0;
+    float typeEffect2 = 1.0;
+    float stab = 1.0;
+
+    if (move->category == PHYSICAL) {
+        attack = attacker->attack;
+        defense = defender->defense;
+    }
+    else {
+        attack = attacker->spAtk;
+        defense = defender->spDef;
+    }
+
+    for (int i = 0; i < 19; i++) {
+
+        if (strcmp(move->type.effects[i].defName,
+                   defender->types[0].name) == 0) {
+            typeEffect1 = move->type.effects[i].multiplier;
+        }
+
+        if (strcmp(move->type.effects[i].defName,
+                   defender->types[1].name) == 0) {
+            typeEffect2 = move->type.effects[i].multiplier;
+        }
+    }
+
+    if (strcmp(move->type.name,
+               attacker->types[0].name) == 0 ||
+        strcmp(move->type.name,
+               attacker->types[1].name) == 0) {
+        stab = 1.5;
+    }
+
+    if (defense <= 0) {
+        return 0;
+    }
+
+    float damage = move->power * (attack / defense)
+                   * typeEffect1 * typeEffect2 * stab;
+
+    return (int)damage;
+}
+
+int applyDamage(Player *Player1, Player *Player2,
+                int moveIndex) {
+
+    if (moveIndex < 1 || moveIndex > 4) {
+        return -2;
+    }
+
+    Pokemon *attacker =
+        &Player1->Pokemons[Player1->currentIndex - 1];
+
+    Pokemon *defender =
+        &Player2->Pokemons[Player2->currentIndex - 1];
+
+    Move *move = &attacker->moves[moveIndex - 1];
+
+    int distance = calculateDistance(Player1->position,
+                                     Player2->position);
+
+    if (distance > move->range) {
+
+        printf("%s is out of range! (distance %d, range %d)\n",
+               move->name, distance, move->range);
+
+        return -1;
+    }
+
+    int damage = calculateDamage(attacker, defender, move);
+
+    defender->currentHP -= damage;
+
+    if (defender->currentHP < 0) {
+        defender->currentHP = 0;
+    }
+
+    printf("%s used %s (%d damage)\n",
+           attacker->name, move->name, damage);
+
+    return damage;
+}
+
+int readNumber(int min, int max) {
+
+    char line[100];
+    char extra;
+    int number;
+
+    while (1) {
+
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            return 0;
+        }
+
+        if (sscanf(line, "%d %c", &number, &extra) == 1 &&
+            number >= min && number <= max) {
+
+            return number;
+        }
+
+        printf("Invalid input. Try again: ");
+    }
+}
+
+int getChoice(Player *player) {
+
+    printf("\n%s, select an action:\n", player->name);
+
+    printf("1 - Attack\n");
+    printf("2 - Change Pokemon\n");
+    printf("3 - Move\n");
+
+    printf("Your choice: ");
+
+    return readNumber(1, 3);
+}
+
+int selectMove(Player *player) {
+
+    Pokemon *p =
+        &player->Pokemons[player->currentIndex - 1];
+
+    for (int i = 0; i < 4; i++) {
+
+        printf("%d - %s (range %d)\n",
+               i + 1,
+               p->moves[i].name,
+               p->moves[i].range);
+    }
+
+    printf("Please select a move: ");
+
+    return readNumber(1, 4);
+}
+
+int selectPokemon(Player *player) {
+
+    int choice;
+
+    for (int i = 0; i < 6; i++) {
+
+        if (player->Pokemons[i].currentHP > 0) {
+
+            printf("%d - %s (HP: %d)\n",
+                   i + 1,
+                   player->Pokemons[i].name,
+                   player->Pokemons[i].currentHP);
+        }
+    }
+
+    while (1) {
+
+        printf("Please select a Pokemon: ");
+
+        choice = readNumber(1, 6);
+
+        if (choice == 0) {
+            return 0;
+        }
+
+        if (player->Pokemons[choice - 1].currentHP > 0) {
+            return choice;
+        }
+
+        printf("This Pokemon is not available.\n");
+    }
+}
+
+Position selectPosition(Player *player, Player *opponent) {
+
+    Position target;
+    char line[100];
+    char extra;
+
+    while (1) {
+
+        printf("Please enter target x and y: ");
+
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            return player->position;
+        }
+
+        if (sscanf(line, "%d %d %c",
+                   &target.x, &target.y, &extra) != 2) {
+
+            printf("Invalid input.\n");
+            continue;
+        }
+
+        if (target.x < 0 || target.x > 9 ||
+            target.y < 0 || target.y > 9) {
+
+            printf("Position is outside the board.\n");
+            continue;
+        }
+
+        int distance = calculateDistance(player->position,
+                                         target);
+
+        if (distance < 1 || distance > 3) {
+
+            printf("Invalid movement distance.\n");
+            continue;
+        }
+
+        if (target.x == opponent->position.x &&
+            target.y == opponent->position.y) {
+
+            printf("This position is occupied.\n");
+            continue;
+        }
+
+        return target;
+    }
+}
+
+void changeFaintedPokemon(Player *player) {
+
+    int index = player->currentIndex - 1;
+
+    if (player->Pokemons[index].currentHP > 0) {
+        return;
+    }
+
+    for (int i = 0; i < 6; i++) {
+
+        if (player->Pokemons[i].currentHP > 0) {
+
+            player->currentIndex = i + 1;
+
+            printf("%s selected %s\n",
+                   player->name,
+                   player->Pokemons[i].name);
+
+            return;
+        }
+    }
+}
+
+void playRound(Player *Player1, Player *Player2,
+               RoundLog *log, int roundNumber) {
+
+    printBoard(Player1, Player2);
+
+    int choice1 = getChoice(Player1);
+    int choice2 = getChoice(Player2);
+
+    int selected1 = 0;
+    int selected2 = 0;
+
+    int damage1 = -2;
+    int damage2 = -2;
+
+    Position target1 = Player1->position;
+    Position target2 = Player2->position;
+
+    char action1[80];
+    char action2[80];
+
+    if (choice1 == 1) {
+        selected1 = selectMove(Player1);
+    }
+    else if (choice1 == 2) {
+        selected1 = selectPokemon(Player1);
+    }
+    else if (choice1 == 3) {
+        target1 = selectPosition(Player1, Player2);
+    }
+
+    if (choice2 == 1) {
+        selected2 = selectMove(Player2);
+    }
+    else if (choice2 == 2) {
+        selected2 = selectPokemon(Player2);
+    }
+    else if (choice2 == 3) {
+        target2 = selectPosition(Player2, Player1);
+    }
+
+    log->roundNumber = roundNumber;
+
+    if (feof(stdin) || ferror(stdin)) {
+
+        snprintf(log->summary, sizeof(log->summary),
+                 "Round interrupted.");
+
+        return;
+    }
+
+    if (choice1 == 2 && selected1 > 0) {
+        Player1->currentIndex = selected1;
+    }
+
+    if (choice2 == 2 && selected2 > 0) {
+        Player2->currentIndex = selected2;
+    }
+
+    Pokemon *p1 =
+        &Player1->Pokemons[Player1->currentIndex - 1];
+
+    Pokemon *p2 =
+        &Player2->Pokemons[Player2->currentIndex - 1];
+
+    if (choice1 == 3 && choice2 == 3 &&
+        target1.x == target2.x &&
+        target1.y == target2.y) {
+
+        if (p1->speed >= p2->speed) {
+            Player1->position = target1;
+            printf("Player 2 movement cancelled.\n");
+        }
+        else {
+            Player2->position = target2;
+            printf("Player 1 movement cancelled.\n");
+        }
+    }
+    else {
+
+        if (choice1 == 3) {
+            Player1->position = target1;
+        }
+
+        if (choice2 == 3) {
+            Player2->position = target2;
+        }
+    }
+
+    if (p1->speed >= p2->speed) {
+
+        if (choice1 == 1 && p1->currentHP > 0) {
+
+            damage1 = applyDamage(Player1, Player2,
+                                  selected1);
+        }
+
+        if (choice2 == 1 && p2->currentHP > 0) {
+
+            damage2 = applyDamage(Player2, Player1,
+                                  selected2);
+        }
+    }
+    else {
+
+        if (choice2 == 1 && p2->currentHP > 0) {
+
+            damage2 = applyDamage(Player2, Player1,
+                                  selected2);
+        }
+
+        if (choice1 == 1 && p1->currentHP > 0) {
+
+            damage1 = applyDamage(Player1, Player2,
+                                  selected1);
+        }
+    }
+
+    if (choice1 == 1) {
+
+        if (damage1 == -1) {
+
+            snprintf(action1, sizeof(action1),
+                     "%s out of range",
+                     p1->moves[selected1 - 1].name);
+        }
+        else if (damage1 == -2) {
+
+            snprintf(action1, sizeof(action1),
+                     "%s could not attack", p1->name);
+        }
+        else {
+
+            snprintf(action1, sizeof(action1),
+                     "%s used %s (%d damage)",
+                     p1->name,
+                     p1->moves[selected1 - 1].name,
+                     damage1);
+        }
+    }
+    else if (choice1 == 2) {
+
+        snprintf(action1, sizeof(action1),
+                 "P1 switched to %s", p1->name);
+    }
+    else {
+
+        snprintf(action1, sizeof(action1),
+                 "P1 position: (%d,%d)",
+                 Player1->position.x,
+                 Player1->position.y);
+    }
+
+    if (choice2 == 1) {
+
+        if (damage2 == -1) {
+
+            snprintf(action2, sizeof(action2),
+                     "%s out of range",
+                     p2->moves[selected2 - 1].name);
+        }
+        else if (damage2 == -2) {
+
+            snprintf(action2, sizeof(action2),
+                     "%s could not attack", p2->name);
+        }
+        else {
+
+            snprintf(action2, sizeof(action2),
+                     "%s used %s (%d damage)",
+                     p2->name,
+                     p2->moves[selected2 - 1].name,
+                     damage2);
+        }
+    }
+    else if (choice2 == 2) {
+
+        snprintf(action2, sizeof(action2),
+                 "P2 switched to %s", p2->name);
+    }
+    else {
+
+        snprintf(action2, sizeof(action2),
+                 "P2 position: (%d,%d)",
+                 Player2->position.x,
+                 Player2->position.y);
+    }
+
+    int oldIndex1 = Player1->currentIndex;
+    int oldIndex2 = Player2->currentIndex;
+
+    changeFaintedPokemon(Player1);
+    changeFaintedPokemon(Player2);
+
+    if (oldIndex1 != Player1->currentIndex) {
+
+        snprintf(log->summary, sizeof(log->summary),
+                 "%.75s - %.75s - P1: %s",
+                 action1, action2,
+                 Player1->Pokemons[
+                     Player1->currentIndex - 1].name);
+    }
+    else if (oldIndex2 != Player2->currentIndex) {
+
+        snprintf(log->summary, sizeof(log->summary),
+                 "%.75s - %.75s - P2: %s",
+                 action1, action2,
+                 Player2->Pokemons[
+                     Player2->currentIndex - 1].name);
+    }
+    else {
+
+        snprintf(log->summary, sizeof(log->summary),
+                 "%s - %s", action1, action2);
+    }
+
+    printBoard(Player1, Player2);
 }
