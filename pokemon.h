@@ -96,4 +96,6 @@ int hasPokemon(Player *player);
 
 void game(Player *Player1, Player *Player2);
 
+void freeMemory(Move *Moves, Pokemon *Pokemons);
+
 #endif

@@ -143,9 +143,10 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
     FILE *file = fopen("pokemon.txt", "r");
 
     if (file == NULL) {
-        printf("Error opening pokemon.txt\n");
-        exit(1);
-    }
+    printf("Error opening pokemon.txt\n");
+    free(Moves);
+    exit(1);
+}
 
     char line[200];
     *pokemonCount = 0;
@@ -157,10 +158,11 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
     *Pokemons = malloc(*pokemonCount * sizeof(Pokemon));
 
     if (*Pokemons == NULL) {
-        printf("Memory allocation failed\n");
-        fclose(file);
-        exit(1);
-    }
+    printf("Memory allocation failed\n");
+    free(Moves);
+    fclose(file);
+    exit(1);
+}
 
     rewind(file);
 
@@ -181,12 +183,13 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
         none.effects[j].multiplier = 1.0;
     }
 
-    if (moveCount < 4) {
-        printf("Not enough moves\n");
-        free(*Pokemons);
-        fclose(file);
-        exit(1);
-    }
+   if (moveCount < 4) {
+    printf("Not enough moves\n");
+    free(Moves);
+    free(*Pokemons);
+    fclose(file);
+    exit(1);
+}
 
     for (int i = 0; i < *pokemonCount; i++) {
 
@@ -200,10 +203,11 @@ void initializePokemons(Pokemon **Pokemons, int *pokemonCount,
                    &p->maxHP, &p->attack, &p->defense,
                    &p->spAtk, &p->spDef, &p->speed) != 9) {
 
-            printf("Invalid Pokemon data\n");
-            free(*Pokemons);
-            fclose(file);
-            exit(1);
+        printf("Invalid Pokemon data\n");
+        free(Moves);
+        free(*Pokemons);
+        fclose(file);
+        exit(1);
         }
 
         p->currentHP = p->maxHP;
@@ -303,5 +307,12 @@ void initialize(Type Types[], Move **Moves, int *moveCount,
 
     Player2->position.x = 9;
     Player2->position.y = 4;
+}
+
+void freeMemory(Move *Moves, Pokemon *Pokemons) {
+
+    free(Moves);
+    free(Pokemons);
+
 }
 

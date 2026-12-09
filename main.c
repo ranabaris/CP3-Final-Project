@@ -24,8 +24,7 @@ int main(void) {
 
     game(&Player1, &Player2);
 
-    free(Moves);
-    free(Pokemons);
+   freeMemory(Moves, Pokemons);
 
     return 0;
 }
