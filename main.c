@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include "pokemon.h"
 
 int main(void) {
@@ -16,8 +15,7 @@ int main(void) {
     Player Player1;
     Player Player2;
 
-    srand((unsigned int)time(NULL));
-
+    
     initialize(Types, &Moves, &moveCount,
                &Pokemons, &pokemonCount,
                &Player1, &Player2);

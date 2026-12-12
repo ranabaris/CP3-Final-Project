@@ -1,23 +1,27 @@
 #ifndef POKEMON_H
 #define POKEMON_H
 
-typedef struct {
+typedef struct
+{
     char atkName[30];
     char defName[30];
     float multiplier;
 } TypeEffect;
 
-typedef struct {
+typedef struct
+{
     char name[30];
     TypeEffect effects[19];
 } Type;
 
-typedef enum {
+typedef enum
+{
     PHYSICAL,
     SPECIAL
 } MoveCategory;
 
-typedef struct {
+typedef struct
+{
     char name[30];
     Type type;
     MoveCategory category;
@@ -25,12 +29,14 @@ typedef struct {
     int range;
 } Move;
 
-typedef struct {
+typedef struct
+{
     int x;
     int y;
 } Position;
 
-typedef struct {
+typedef struct
+{
     char name[30];
     Type types[2];
     int maxHP;
@@ -43,14 +49,16 @@ typedef struct {
     Move moves[4];
 } Pokemon;
 
-typedef struct {
+typedef struct
+{
     char name[30];
     Pokemon Pokemons[6];
     int currentIndex;
     Position position;
 } Player;
 
-typedef struct {
+typedef struct
+{
     int roundNumber;
     char summary[200];
 } RoundLog;
@@ -77,8 +85,12 @@ int calculateDistance(Position p1, Position p2);
 int calculateDamage(Pokemon *attacker, Pokemon *defender,
                     Move *move);
 
-int applyDamage(Player *Player1, Player *Player2,
-                int moveIndex);
+int attackPokemon(Player *Player1, Player *Player2,
+                  int moveIndex);
+void applyDamage(Player *Player1, Player *Player2,
+                 int choice1, int choice2,
+                 int selected1, int selected2,
+                 int *damage1, int *damage2);
 
 int getChoice(Player *player);
 int selectMove(Player *player);
@@ -90,7 +102,7 @@ Position selectPosition(Player *player, Player *opponent);
 void changeFaintedPokemon(Player *player);
 
 void playRound(Player *Player1, Player *Player2,
-RoundLog *log, int roundNumber);
+               RoundLog *log, int roundNumber);
 
 int hasPokemon(Player *player);
 
